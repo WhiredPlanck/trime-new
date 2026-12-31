@@ -11,6 +11,7 @@ import android.view.View
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.decorBackground
 import com.osfans.trime.ime.keyboard.GestureFrame
 import splitties.dimensions.dp
 import splitties.resources.drawable
@@ -79,16 +80,18 @@ class ClipboardEntityUi(
     override val root =
         GestureFrame(ctx).apply {
             isClickable = true
-            background =
-                scope.decorDrawable(
-                    "key_back_color",
-                    "key_border_color",
-                    dp(theme.style.keyBorder),
-                    dp(theme.style.roundCorner),
-                )
             add(layout, lParams(matchParent, wrapContent))
             layoutParams = lParams(matchParent, wrapContent)
         }
+
+    private val rowBackground =
+        scope.decorBackground(
+            view = root,
+            colorKey = "key_back_color",
+            borderColorKey = "key_border_color",
+            borderPx = ctx.dp(theme.style.keyBorder),
+            cornerRadius = ctx.dp(theme.style.roundCorner),
+        )
 
     fun setEntity(
         text: String,
@@ -102,12 +105,6 @@ class ClipboardEntityUi(
     fun refreshColors() {
         textView.setTextColor(scope.colors.keyTextColor)
         pin.drawable?.setTint(scope.colors.keySymbolColor)
-        root.background =
-            scope.decorDrawable(
-                "key_back_color",
-                "key_border_color",
-                ctx.dp(theme.style.keyBorder),
-                ctx.dp(theme.style.roundCorner),
-            )
+        rowBackground.refresh()
     }
 }

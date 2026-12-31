@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.StateListDrawable
 import android.view.ViewOutlineProvider
 import com.google.android.flexbox.FlexboxLayoutManager
+import com.osfans.trime.data.theme.SizedBackground
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.keyboard.GestureFrame
@@ -47,12 +48,14 @@ class SegmentUi(override val ctx: Context, private val scope: ThemeScope) : Ui {
         ),
     )
 
-    private fun rootBackground(): StateListDrawable = StateListDrawable().apply {
+    private fun rootBackgroundDrawable(width: Int, height: Int): StateListDrawable = StateListDrawable().apply {
         addState(
             intArrayOf(-android.R.attr.state_selected),
             scope.decorDrawable(
                 "key_back_color",
                 cornerRadius = ctx.dp(theme.style.roundCorner),
+                targetWidth = width,
+                targetHeight = height,
             ),
         )
         addState(
@@ -60,13 +63,14 @@ class SegmentUi(override val ctx: Context, private val scope: ThemeScope) : Ui {
             scope.decorDrawable(
                 "hilited_key_back_color",
                 cornerRadius = ctx.dp(theme.style.roundCorner),
+                targetWidth = width,
+                targetHeight = height,
             ),
         )
     }
 
     override val root = GestureFrame(ctx).apply {
         isClickable = true
-        background = rootBackground()
         clipToOutline = true
         outlineProvider = ViewOutlineProvider.BACKGROUND
         layoutParams = FlexboxLayoutManager.LayoutParams(wrapContent, wrapContent).apply {
@@ -80,10 +84,12 @@ class SegmentUi(override val ctx: Context, private val scope: ThemeScope) : Ui {
         )
     }
 
+    private val rootBackground = SizedBackground(root) { width, height -> rootBackgroundDrawable(width, height) }
+
     /** Restyles the row after a scheme switch. */
     fun refreshColors() {
         textView.setTextColor(textColorStates())
-        root.background = rootBackground()
+        rootBackground.refresh()
     }
 
     fun update(isSelected: Boolean) {

@@ -29,8 +29,10 @@ import com.osfans.trime.daemon.launchOnReady
 import com.osfans.trime.data.clip.ClipboardEntity
 import com.osfans.trime.data.clip.ClipboardHelper
 import com.osfans.trime.data.prefs.AppPrefs
+import com.osfans.trime.data.theme.SizedBackground
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.decorBackground
 import com.osfans.trime.ime.bar.ui.AlwaysUi
 import com.osfans.trime.ime.bar.ui.CandidateUi
 import com.osfans.trime.ime.bar.ui.FloatingBarControls
@@ -253,20 +255,12 @@ class InputBarDelegate(override val di: DI) :
         }
     }
 
-    private fun barBackground() = scope.decorDrawable(
-        colorKey = "candidate_background",
-        borderColorKey = "candidate_border_color",
-        borderPx = context.dp(theme.style.candidateBorder),
-        cornerRadius = context.dp(theme.style.candidateBorderRound),
-        targetWidth = context.resources.displayMetrics.widthPixels,
-        targetHeight = context.dp(themedHeight),
-    )
+    private var barBackground: SizedBackground? = null
 
     val view by lazy {
         LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = barBackground()
             addView(
                 barAnimator,
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
@@ -278,17 +272,25 @@ class InputBarDelegate(override val di: DI) :
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 ),
             )
+        }.also { view ->
+            barBackground = scope.decorBackground(
+                view = view,
+                colorKey = "candidate_background",
+                borderColorKey = "candidate_border_color",
+                borderPx = context.dp(theme.style.candidateBorder),
+                cornerRadius = context.dp(theme.style.candidateBorderRound),
+            )
         }
     }
 
     /** Clears the background drawable so its bitmap can be reclaimed while hidden. */
     fun releaseDrawables() {
-        view.background = null
+        barBackground?.release()
     }
 
     /** Restyles the bar after a scheme switch without rebuilding its views. */
     fun refreshColors() {
-        view.background = barBackground()
+        barBackground?.refresh()
         alwaysUi.refreshColors()
         candidateUi.refreshColors()
         // the inline candidate rows live inside candidateUi and re-bind via the delegate

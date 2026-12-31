@@ -8,6 +8,7 @@ package com.osfans.trime.ime.symbol
 import android.content.Context
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.decorBackground
 import com.osfans.trime.ime.core.AutoScaleTextView
 import com.osfans.trime.ime.keyboard.GestureFrame
 import splitties.dimensions.dp
@@ -39,12 +40,6 @@ class LiquidItemUi(
     }
 
     private val content = constraintLayout {
-        background = scope.decorDrawable(
-            "key_back_color",
-            "key_border_color",
-            dp(theme.style.keyBorder),
-            dp(theme.style.roundCorner),
-        )
         add(
             mainText,
             lParams(wrapContent, wrapContent) {
@@ -53,6 +48,15 @@ class LiquidItemUi(
         )
     }
 
+    private val contentBackground =
+        scope.decorBackground(
+            view = content,
+            colorKey = "key_back_color",
+            borderColorKey = "key_border_color",
+            borderPx = ctx.dp(theme.style.keyBorder),
+            cornerRadius = ctx.dp(theme.style.roundCorner),
+        )
+
     override val root = view(::GestureFrame) {
         add(content, lParams(matchParent, matchParent))
     }
@@ -60,11 +64,6 @@ class LiquidItemUi(
     /** Restyles the item after a scheme switch. */
     fun refreshColors() {
         mainText.setTextColor(scope.colors.keyTextColor)
-        content.background = scope.decorDrawable(
-            "key_back_color",
-            "key_border_color",
-            ctx.dp(theme.style.keyBorder),
-            ctx.dp(theme.style.roundCorner),
-        )
+        contentBackground.refresh()
     }
 }

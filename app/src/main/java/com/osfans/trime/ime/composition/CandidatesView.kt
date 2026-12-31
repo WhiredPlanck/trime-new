@@ -25,6 +25,7 @@ import com.osfans.trime.daemon.RimeConnection
 import com.osfans.trime.daemon.launchOnReady
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.decorBackground
 import com.osfans.trime.ime.candidates.popup.PagedCandidatesUi
 import com.osfans.trime.ime.core.BaseInputView
 import com.osfans.trime.ime.core.TouchEventReceiverWindow
@@ -106,6 +107,15 @@ class CandidatesView(
 
     private val touchEventReceiverWindow = TouchEventReceiverWindow(this)
 
+    private val windowBackground =
+        scope.decorBackground(
+            view = this,
+            colorKey = "text_back_color",
+            borderColorKey = "candidate_border_color",
+            borderPx = dp(theme.window.border),
+            cornerRadius = dp(theme.window.cornerRadius),
+        )
+
     private var bottomInsets = 0
 
     override fun handleRimeMessage(it: RimeMessage<*>) {
@@ -142,13 +152,7 @@ class CandidatesView(
 
     /** Restyles after a scheme switch without rebuilding this view. */
     fun refreshColors() {
-        background =
-            scope.decorDrawable(
-                colorKey = "text_back_color",
-                borderColorKey = "candidate_border_color",
-                borderPx = dp(theme.window.border),
-                cornerRadius = dp(theme.window.cornerRadius),
-            )
+        windowBackground.refresh()
         preeditUi.refreshColors()
         preeditUi.update(composition)
         candidatesUi.refreshColors()
@@ -260,13 +264,6 @@ class CandidatesView(
         verticalPadding = dp(theme.window.insets.vertical)
         horizontalPadding = dp(theme.window.insets.horizontal)
         alpha = theme.window.alpha
-        background =
-            scope.decorDrawable(
-                colorKey = "text_back_color",
-                borderColorKey = "candidate_border_color",
-                borderPx = dp(theme.window.border),
-                cornerRadius = dp(theme.window.cornerRadius),
-            )
         clipToOutline = true
         outlineProvider = ViewOutlineProvider.BACKGROUND
         elevation = dp(theme.window.shadow)

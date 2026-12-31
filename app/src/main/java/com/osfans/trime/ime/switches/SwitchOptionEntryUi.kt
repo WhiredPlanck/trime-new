@@ -19,6 +19,7 @@ import com.osfans.trime.data.theme.ColorKey
 import com.osfans.trime.data.theme.ColorTable
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.decorBackground
 import com.osfans.trime.ime.core.AutoScaleTextView
 import com.osfans.trime.ime.keyboard.GestureFrame
 import splitties.dimensions.dp
@@ -46,16 +47,16 @@ class SwitchOptionEntryUi(
 ) : Ui {
     private val theme: Theme get() = scope.theme
 
-    val bkg =
-        frameLayout {
-            background =
-                scope.decorDrawable(
-                    "key_back_color",
-                    "key_border_color",
-                    dp(theme.style.keyBorder),
-                    dp(theme.style.roundCorner),
-                )
-        }
+    val bkg = frameLayout {}
+
+    private val keyBackground =
+        scope.decorBackground(
+            view = bkg,
+            colorKey = "key_back_color",
+            borderColorKey = "key_border_color",
+            borderPx = ctx.dp(theme.style.keyBorder),
+            cornerRadius = ctx.dp(theme.style.roundCorner),
+        )
 
     val icon =
         imageView {
@@ -131,13 +132,7 @@ class SwitchOptionEntryUi(
 
     /** Restyles the row after a scheme switch; the icon/text-icon colors are live. */
     fun refreshColors() {
-        bkg.background =
-            scope.decorDrawable(
-                "key_back_color",
-                "key_border_color",
-                ctx.dp(theme.style.keyBorder),
-                ctx.dp(theme.style.roundCorner),
-            )
+        keyBackground.refresh()
         label.setTextColor(labelColor())
     }
 

@@ -13,6 +13,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.decorBackground
 import com.osfans.trime.ime.bar.ui.ToolButton
 import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.bottomOfParent
@@ -43,6 +44,15 @@ class UnrolledCandidateLayout(
 ) : ConstraintLayout(context) {
     private val theme: Theme
         get() = scope.theme
+
+    private val pageBackground =
+        scope.decorBackground(
+            view = this,
+            colorKey = "candidate_background",
+            borderColorKey = "candidate_border_color",
+            borderPx = dp(theme.style.candidateBorder),
+            cornerRadius = dp(theme.style.candidateBorderRound),
+        )
 
     val recyclerView =
         recyclerView {
@@ -84,7 +94,6 @@ class UnrolledCandidateLayout(
 
     init {
         id = R.id.unrolled_candidate_view
-        background = pageBackground()
 
         add(
             recyclerView,
@@ -109,16 +118,9 @@ class UnrolledCandidateLayout(
 
     /** Restyles the container and its actions after a scheme switch. */
     fun refreshColors() {
-        background = pageBackground()
+        pageBackground.refresh()
         buttons.forEach { it.refreshColors() }
     }
-
-    private fun pageBackground() = scope.decorDrawable(
-        "candidate_background",
-        "candidate_border_color",
-        dp(theme.style.candidateBorder),
-        dp(theme.style.candidateBorderRound),
-    )
 
     private fun stripButton(
         @DrawableRes icon: Int,
